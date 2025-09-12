@@ -1,5 +1,6 @@
 "use client"
 
+import ReactMarkdown from "react-markdown"
 import { useState, useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
@@ -135,6 +136,7 @@ export default function AdvancedChatWidget({ isOpen, onClose }: AdvancedChatWidg
       }
 
       setMessages((prev) => [...prev, aiMessage])
+      revealMessageContent(aiMessage.id, data.message);      
     } catch (error) {
       console.error("Chat error:", error)
       const errorMessage: Message = {
@@ -148,6 +150,27 @@ export default function AdvancedChatWidget({ isOpen, onClose }: AdvancedChatWidg
       setIsLoading(false)
     }
   }
+
+  const revealMessageContent = (id: string, fullContent: string) => {
+    let currentIndex = 0;
+  
+    const interval = setInterval(() => {
+      setMessages((prev) =>
+        prev.map((message) =>
+          message.id === id
+            ? { ...message, content: fullContent.slice(0, currentIndex + 1) }
+            : message
+        )
+      );
+  
+      currentIndex++;
+  
+      if (currentIndex >= fullContent.length) {
+        clearInterval(interval);
+      }
+    }, 50); // Adjust the interval time (in milliseconds) for the reveal speed
+  };
+  
 
   const handleTemplateClick = (template: string) => {
     setInputValue(template)
@@ -327,11 +350,11 @@ export default function AdvancedChatWidget({ isOpen, onClose }: AdvancedChatWidg
                     </div>
                   )}
                   <div
-                    className={`max-w-[80%] p-3 rounded-lg ${
+                    className={`max-w-[80%] p-3 rounded-lg text-sm leading-relaxed ${
                       message.isUser ? "bg-blue-600 text-white ml-auto" : "bg-gray-100 text-gray-900"
                     }`}
                   >
-                    <p className="text-sm leading-relaxed">{message.content}</p>
+                    <ReactMarkdown>{message.content}</ReactMarkdown>
                     <p className="text-xs opacity-70 mt-1">{message.timestamp.toLocaleTimeString()}</p>
                   </div>
                   {message.isUser && (
